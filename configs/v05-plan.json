@@ -1,0 +1,296 @@
+{
+  "version": "v05",
+  "status": "planned",
+  "dispatch": false,
+  "after": "v04_completed_and_archived",
+  "v04_gpu_hours_allocated": 0,
+  "v05_gpu_hour_limit": null,
+  "v04_blind_scoring": false,
+  "prior_sha256": {
+    "V04_PLAN.md": "89790aecc4697323d58df51da15385417f5fa73f6e013e6d0d17ef1e0e43f4e9",
+    "runs/improve-v04/evaluation-protocol.json": "138e75f85e2a649a621aed6a6c724b8744ad0b55b7574eb6950451aec0be04c0",
+    "runs/improve-v04/scale/budget.json": "d7a19cd8973e0a27d093c0ed99791e1d0834dca642cd55400fe120d4b652ee65",
+    "runs/improve-v04/scale/comparison.json": "fc9c685fdf678880a5f006698f1d8b1436d1254fa06f1b82724691d080edbe07",
+    "runs/improve-v04/scale/review/basis.json": "d77e77b23fd7e4ca73ec555fb72713ace387a58c5d95fe2f094b1323daf9a9c2"
+  },
+  "student": {
+    "base": "progen2-small",
+    "full_backbone": true,
+    "shared_layers_one_based": {
+      "2": [
+        5,
+        6
+      ],
+      "4": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "6": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "k_train": 2,
+    "k_eval_for_selection": 2,
+    "lora": {
+      "layers": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "rank": 4,
+      "alpha": 8
+    },
+    "backbone_lr": 0.00001,
+    "adapter_lr": 0.0001,
+    "parameters": 152462369
+  },
+  "teacher": {
+    "model": "progen2-medium",
+    "frozen": true,
+    "temperature": 2,
+    "kd_weight": 0.5,
+    "kl_direction": "teacher_to_student",
+    "kl_positions": "residues",
+    "ce_positions": "residues_and_eos",
+    "dtype": "float32",
+    "vocab_size": 32
+  },
+  "data": {
+    "release": "UniRef90 2026_04",
+    "strata": 12,
+    "identity": 0.3,
+    "coverage_both": 0.8,
+    "relative_exposure_tolerance": 0.005,
+    "D1": {
+      "sequences": 99150,
+      "residues": 25003178
+    },
+    "D8": {
+      "sequences": 793200,
+      "residues": 199683814,
+      "contains": "D1"
+    },
+    "D16": {
+      "status": "proposed",
+      "target_sequences": 1586400,
+      "additional_sequences": 793200,
+      "target_residues": 399367628,
+      "contains": "D8",
+      "new_holdout_required": true
+    }
+  },
+  "screen": {
+    "seed": 42,
+    "batch_size": 32,
+    "segment_size": 19830,
+    "steps_per_segment": 620,
+    "validation_count": 10,
+    "metric": "validation_residue_nll",
+    "tie_break": "earlier_checkpoint",
+    "schedules": {
+      "width": {
+        "passes": {
+          "D1": 8,
+          "D8": 1
+        },
+        "steps": 24800,
+        "validate_every": 2480
+      },
+      "scale": {
+        "passes": {
+          "D8": 2,
+          "D16": 1
+        },
+        "steps": 49600,
+        "validate_every": 4960
+      }
+    },
+    "width_star": {
+      "candidates": [
+        4,
+        6
+      ],
+      "choose_on": "width_D8_CE+KD",
+      "ranking": [
+        "min_validation_residue_nll",
+        "lower_width"
+      ],
+      "freeze_before": "scale"
+    },
+    "arms": [
+      {
+        "id": "width-D1-w2-kd-s42",
+        "phase": "width",
+        "pool": "D1",
+        "epochs": 8,
+        "w": 2,
+        "loss": "CE+KD",
+        "action": "verify_reuse",
+        "v04_source": "B-base-kd-s42"
+      },
+      {
+        "id": "width-D1-w4-kd-s42",
+        "phase": "width",
+        "pool": "D1",
+        "epochs": 8,
+        "w": 4,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "width-D1-w6-kd-s42",
+        "phase": "width",
+        "pool": "D1",
+        "epochs": 8,
+        "w": 6,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "width-D8-w2-kd-s42",
+        "phase": "width",
+        "pool": "D8",
+        "epochs": 1,
+        "w": 2,
+        "loss": "CE+KD",
+        "action": "verify_reuse",
+        "v04_source": "B-expanded-kd-s42"
+      },
+      {
+        "id": "width-D8-w4-kd-s42",
+        "phase": "width",
+        "pool": "D8",
+        "epochs": 1,
+        "w": 4,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "width-D8-w6-kd-s42",
+        "phase": "width",
+        "pool": "D8",
+        "epochs": 1,
+        "w": 6,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D8-w2-kd-s42",
+        "phase": "scale",
+        "pool": "D8",
+        "epochs": 2,
+        "w": 2,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D8-w4-kd-s42",
+        "phase": "scale",
+        "pool": "D8",
+        "epochs": 2,
+        "w": 4,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D8-w6-kd-s42",
+        "phase": "scale",
+        "pool": "D8",
+        "epochs": 2,
+        "w": 6,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D8-w_star-ce-s42",
+        "phase": "scale",
+        "pool": "D8",
+        "epochs": 2,
+        "w": "w_star",
+        "loss": "CE",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D16-w2-kd-s42",
+        "phase": "scale",
+        "pool": "D16",
+        "epochs": 1,
+        "w": 2,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D16-w4-kd-s42",
+        "phase": "scale",
+        "pool": "D16",
+        "epochs": 1,
+        "w": 4,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D16-w6-kd-s42",
+        "phase": "scale",
+        "pool": "D16",
+        "epochs": 1,
+        "w": 6,
+        "loss": "CE+KD",
+        "action": "planned"
+      },
+      {
+        "id": "scale-D16-w_star-ce-s42",
+        "phase": "scale",
+        "pool": "D16",
+        "epochs": 1,
+        "w": "w_star",
+        "loss": "CE",
+        "action": "planned"
+      }
+    ]
+  },
+  "confirmation": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "use_matching_seed42_once": true,
+    "scale_comparisons": {
+      "widths": [
+        2,
+        "w_star"
+      ],
+      "loss": "CE+KD",
+      "pools": [
+        "D8",
+        "D16"
+      ]
+    },
+    "ce_controls": {
+      "width": "w_star",
+      "pools": [
+        "D8",
+        "D16"
+      ]
+    },
+    "independent_single_step_k": 1,
+    "same_checkpoint_k_eval": [
+      1,
+      2
+    ],
+    "blind_bootstrap": {
+      "draws": 2000,
+      "unit": "homology_cluster",
+      "paired": true,
+      "confidence": 0.95
+    }
+  }
+}

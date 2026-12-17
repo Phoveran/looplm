@@ -1,0 +1,11 @@
+# Core runtime versions verified on 8x A800 (CUDA 12.6, Python 3.11)
+# Install PyTorch 2.6+ matching your CUDA toolkit first, e.g.:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu126
+torch>=2.6.0
+transformers==4.30.2
+tokenizers==0.13.3
+numpy>=2.0.0
+tensorboard>=2.18.0
+pytest>=8.0.0
+pyyaml>=6.0
+tqdm>=4.66

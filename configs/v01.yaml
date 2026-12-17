@@ -1,0 +1,17 @@
+upstream: vendor/progen/progen2
+checkpoint: vendor/progen/progen2/checkpoints/progen2-small
+tokenizer: vendor/progen/progen2/tokenizer.json
+split_dir: data/splits/uniref90-2026_04
+filtered_fasta: data/filtered/uniref90-2026_04.fasta
+mmseqs: tools/MMseqs2-20-ae60e/mmseqs/bin/mmseqs
+runs: runs
+device: cuda
+training:
+  epochs: 10
+  microbatch: 4
+  accumulation: 8
+  lr: 0.0001
+  weight_decay: 0.01
+  clip_norm: 1.0
+  warmup_fraction: 0.05
+  bf16: true

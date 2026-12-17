@@ -1,0 +1,50 @@
+# Python & tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+
+# Local virtual environments & external binaries
+.envs/
+.venv/
+venv/
+tools/
+assets/
+
+# Experiment runs, logs, TensorBoard, checkpoints, datasets & reports
+runs/
+outputs/
+data/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.npy
+*.npz
+*.fasta
+*.fasta.gz
+*.fa
+*.fq
+*.gz
+*.tar
+*.tar.gz
+*.zip
+*.log
+*.pdf
+*.png
+*.svg
+events.out.tfevents.*
+
+# Vendored ProGen2 weights & nested git metadata (keep tiny model Python code + tokenizer.json)
+vendor/progen/.git/
+vendor/progen/progen2/checkpoints/
